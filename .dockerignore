@@ -1,0 +1,58 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+/tests/
+.phpunit.cache/
+phpunit.xml
+.phpunit.result.cache
+
+# Logs
+*.log
+/logs/
+
+# Documentation
+*.md
+!README.md
+/docs/
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Build artifacts
+/build/
+/dist/
+
+# Composer
+composer.lock
+composer.phar
+
+# Mock data (не нужна в production образе)
+/mock/
+

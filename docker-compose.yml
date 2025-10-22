@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: amazon-fba-service
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      # Монтируем исходный код для разработки (закомментируйте для production)
+      - .:/var/www/html
+      # Логи
+      - ./logs:/var/www/html/logs
+    ports:
+      - "${PHP_FPM_PORT:-9000}:9000"
+    environment:
+      # Amazon SP-API Configuration
+      - AMAZON_SP_CLIENT_ID=${AMAZON_SP_CLIENT_ID}
+      - AMAZON_SP_CLIENT_SECRET=${AMAZON_SP_CLIENT_SECRET}
+      - AMAZON_SP_REFRESH_TOKEN=${AMAZON_SP_REFRESH_TOKEN}
+      - AMAZON_SP_REGION=${AMAZON_SP_REGION:-NA}
+      - AMAZON_SP_MARKETPLACE_ID=${AMAZON_SP_MARKETPLACE_ID}
+      - AMAZON_SP_SELLER_ID=${AMAZON_SP_SELLER_ID}
+      # Logging
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      # PHP Configuration
+      - PHP_MEMORY_LIMIT=${PHP_MEMORY_LIMIT:-256M}
+    networks:
+      - amazon-fba-network
+    healthcheck:
+      test: ["CMD", "php-fpm", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Опционально: Nginx для веб-сервера (если нужен HTTP endpoint)
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: amazon-fba-nginx
+  #   restart: unless-stopped
+  #   ports:
+  #     - "${NGINX_PORT:-8080}:80"
+  #   volumes:
+  #     - .:/var/www/html
+  #     - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+  #   depends_on:
+  #     - app
+  #   networks:
+  #     - amazon-fba-network
+
+networks:
+  amazon-fba-network:
+    driver: bridge
+
+volumes:
+  logs:
+    driver: local
+
